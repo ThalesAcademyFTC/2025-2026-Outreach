@@ -21,16 +21,16 @@ public class driverCentricMovement {
        double denominator = Math.max(Math.abs(y) + Math.abs(x), 1);
 
 
-            double motorBLPower = (y + x) / denominator;
-            double motorBRPower = (-y + x) / denominator;
+            double motorLPower = (y + x) / denominator;
+            double motorRPower = (-y + x) / denominator;
 
             /*
             divides the value of a stick's x and y value as well as another stick's turn value (can be x or y)
              by the maximum value to limit power
             */
 
-            main.motorBL.setPower(motorBLPower);
-            main.motorBR.setPower(motorBRPower);
+            main.motorL.setPower(motorLPower);
+            main.motorR.setPower(motorRPower);
 
     }
 
