@@ -38,7 +38,7 @@ public class mainLibrary {
 
     //defines motors to all classes that call main/mainlibrary
 
-    public DcMotorEx motorFL, motorFR, motorBL, motorBR;
+    public DcMotorEx motorL, motorR, armMotor;
 
     public static DcMotorEx[] allMotors;
 
@@ -59,7 +59,6 @@ public class mainLibrary {
     public Rev9AxisImu ohMyCog;
 
     public boolean leftToggleToggle = true;
-
 
 
     public mainLibrary(OpMode opMode, Drivetrain drive) {
@@ -91,64 +90,81 @@ public class mainLibrary {
             case TANK:
                 //motors gotted in hardware map
 
-                motorFL = (DcMotorEx) hwMap.dcMotor.get("MotorFL");
-                motorFR = (DcMotorEx) hwMap.dcMotor.get("MotorFR");
-                motorBL = (DcMotorEx) hwMap.dcMotor.get("MotorBL");
-                motorBR = (DcMotorEx) hwMap.dcMotor.get("MotorBR");
-
-
-                motorBL.setDirection(DcMotorSimple.Direction.REVERSE);
-                motorFL.setDirection(DcMotorSimple.Direction.REVERSE);
-
-                //servos gotted in hardware map
-
-                rgbIndicator = hwMap.servo.get("rgbIndicator");
-
-                //sensors defined here
-
-                touchSensor =  hwMap.touchSensor.get("TouchSensor");
-                distanceSensor = hwMap.get(Rev2mDistanceSensor.class,"DistanceSensor");
-                colorSensor = hwMap.get(RevColorSensorV3.class,"ColorSensor");
-
-                IMU imu = hwMap.get(IMU.class, "imu");
-
-                IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.BACKWARD));
-                // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
-                imu.initialize(parameters);
+                motorL = (DcMotorEx) hwMap.dcMotor.get("MotorL");
+                motorR = (DcMotorEx) hwMap.dcMotor.get("MotorR");
+                armMotor = (DcMotorEx) hwMap.dcMotor.get("armMotor");
 
                 //all motors defined here
 
-                allMotors =  new DcMotorEx[] {motorBL, motorBR, motorFL, motorFR};
+                allMotors = new DcMotorEx[]{motorL, motorR, armMotor};
 
                 break;
         }
 
     }
+}
+package org.firstinspires.ftc.teamcode;
 
-      public void resetDriveEncoders() {
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
-        for (DcMotorEx x : allMotors) {
+//IB = Itty Bitty
 
-            x.setPower(0);
-            x.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            x.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+public class IttyBittyJohnnyBot {
+
+    LinearOpMode IBAuton;
+    OpMode IBTeleop;
+
+    private HardwareMap IBHwMap;
+    public enum Drivetrain {SLOW,FAST}
+    private Drivetrain drive;
+    public DcMotor FL, BR;
+
+    public void setupHardware() {
+        switch (drive) {
+            case SLOW:
+                FL = IBHwMap.dcMotor.get("MotorFL");
+                BR = IBHwMap.dcMotor.get("MotorBR");
+                BR.setDirection(DcMotorSimple.Direction.REVERSE);
+                break;
+
+            case FAST:
+                FL = IBHwMap.dcMotor.get("MotorFL");
+                BR = IBHwMap.dcMotor.get("MotorBR");
+                BR.setDirection(DcMotorSimple.Direction.REVERSE);
+                break;
         }
     }
 
-    public void waitForMotors() {
-        boolean finished = false;
-        while (auton.opModeIsActive() && !finished && !auton.isStopRequested()) {
-            if (motorFL.isBusy() || motorFR.isBusy() || motorBL.isBusy() || motorBR.isBusy()) {
-                telemetry.addData("front left encoder:", "%7d / % 7d", motorFL.getCurrentPosition(), motorFL.getTargetPosition());
-                telemetry.addData("back left encoder:", "%7d / % 7d", motorBL.getCurrentPosition(), motorBL.getTargetPosition());
-                telemetry.addData("front right encoder:", "%7d / % 7d", motorFR.getCurrentPosition(), motorFR.getTargetPosition());
-                telemetry.addData("back right encoder:", "%7d / % 7d", motorBR.getCurrentPosition(), motorBR.getTargetPosition());
-                telemetry.update();
-            } else {
-                finished = true;
-            }
+    public IttyBittyJohnnyBot(OpMode opmode, Drivetrain drivetrain){
+        this.IBTeleop = opmode;
+        this.IBHwMap = opmode.hardwareMap;
+        this.drive = drivetrain;
+        setupHardware();
+    }
+
+    public void move(double y, double turn){
+        double denom;
+        double FLPower;
+        double BRPower;
+        switch (drive) {
+            case FAST:
+                denom = Math.max(Math.abs(y) + Math.abs(turn), 1);
+                FLPower = (y + turn) / denom;
+                BRPower = (y - turn) / denom;
+                FL.setPower(FLPower);
+                BR.setPower(BRPower);
+                break;
+            case SLOW:
+                denom = Math.max(Math.abs(y) + Math.abs(turn), 1);
+                FLPower = (y + turn) / denom;
+                BRPower = (y - turn) / denom;
+                FL.setPower(FLPower);
+                BR.setPower(BRPower);
+                break;
         }
     }
 
